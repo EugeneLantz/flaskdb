@@ -1,0 +1,44 @@
+version: "3.8"
+
+services:
+  mariadb:
+    image: mariadb:11
+    container_name: web2-mariadb
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass123
+      MYSQL_DATABASE: lksdb
+      MYSQL_USER: lksuser
+      MYSQL_PASSWORD: lkspass123
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - lksnet
+
+  flaskapp:
+    image: python:3.11-slim
+    container_name: web2-flaskapp
+    restart: unless-stopped
+    working_dir: /app
+    volumes:
+      - ./flask-app:/app
+    command: >
+      sh -c "pip install --no-cache-dir -r requirements.txt &&
+             python app.py"
+    ports:
+      - "8080:5000"
+    environment:
+      DB_HOST: mariadb
+      DB_NAME: lksdb
+      DB_USER: lksuser
+      DB_PASS: lkspass123
+    depends_on:
+      - mariadb
+    networks:
+      - lksnet
+
+networks:
+  lksnet:
+
+volumes:
+  mariadb_data:
